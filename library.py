@@ -83,6 +83,8 @@ while True:
             get_members(items)
         case "get-available":
             get_members(r.lrange("items:available",0,-1))
+        case "get-borrowed":
+                get_members(r.lrange("items:borrowed",0,-1))
         case "get-books":
             get_members(r.lrange("items:type:books",0,-1))
         case "get-newspapers":
@@ -96,6 +98,22 @@ while True:
             r.lrem("items:available",1,x[1])
         case "add-client":
             add_client()
+        case "get-clients":
+            print(r.lrange("clients:all",0,-1))
+        case "get-client":
+            print(r.hgetall(x[1]))
+        case "borrow-item":
+            client, item = x[1],x[2]
+            r.hset(item,mapping={"status":"wyp"})
+            r.lrem("items:available",1,item)
+            r.rpush("items:borrowed",item)
+        case "return-item":
+            client, item = x[1],x[2]
+            r.hset(item,mapping={"status":"dos"})
+            r.rpush("items:available",item)
+            r.lrem("items:borrowed",1,item)
+
+
         case "exit":
             break
         case _:
