@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{polski}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{minted}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{bg}{rgb}{0.95,0.95,0.95}
+\setminted{
+  breaklines=true,
+  breakanywhere=true,
+  fontsize=\small,
+  bgcolor=bg,
+  style=perldoc,
+  linenos
+}
+\title{Dokumentacja - Biblioteka (Redis, Python)}
+\author{Mateusz Bielak}
+\date{}
+\begin{document}
+\maketitle
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|}
+\hline
+Struktura danych & Opis \\
+\hline
+clients:all & zbiór klientów biblioteki \\
+\hline
+items:all & zbiór wszystkich zasobów (książki,gazety) \\
+\hline
+items:available & zbiór zasobów dostępnych do wypożyczenia \\
+\hline
+items:borrowed & zbiór zasobów wypożyczonych \\
+\hline
+items:type:books & zbiór wszystkich książek \\
+\hline
+item:type:newspapers & zbiór wszystkich gazet \\
+\hline
+client:id:items & zbiór wypożyczonych pozycji przez id \\
+\hline
+log:today & lista wykonanych operacji danego dnia\\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|}
+\hline
+Przypadek użycia & Opis \\
+\hline
+set-limit & ustawienie limitu wypożyczeń \\
+\hline
+get-limit & zwrócenie limitu wypożyczeń \\
+\hline
+add-item & dodanie książki/gazety do katalogu \\
+\hline
+get-items & wylistowanie katalogu \\
+\hline 
+get-item & informacje o danej pozycji \\
+\hline
+get-available & wylistowanie dostępnych pozycji \\
+\hline
+get-borrowed & wylistowanie wypożyczonych pozycji \\
+\hline
+get-books & wylistowanie wszystkich książek \\
+\hline
+get-newspapers & wylistowanie wszystkich gazet \\
+\hline
+remove-item & usunięcie pozycji z katalogu \\
+\hline
+add-client & dodanie klienta \\
+\hline
+get-clients & wylistowanie wszystkich klientów \\
+\hline 
+get-client & informacje o danym kliencie \\
+\hline
+borrow-item & wypożyczenie danej pozycji \\
+\hline
+return-item & zwrot danej pozycji \\ 
+\hline
+save-day & zapisuje listę operacji do pliku csv \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}
