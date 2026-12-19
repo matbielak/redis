@@ -19,22 +19,7 @@ except redis.exceptions.ConnectionError as e:
     print(f"Brak połączenia: {e}")
     sys.exit(1)
 
-def test():
-    januszid = "client:c"+get_next_client_id()
-    mariolaid = "client:c"+get_next_client_id()
-    r.hset(januszid, mapping={"first": "Janusz", "last": "Kowalski", "email": "j.kowalski@gmail.com", "blocked":0})
-    r.hset(mariolaid, mapping={"first": "Mariola", "last": "Nowak", "email": "m.nowak@gmail.com", "blocked":0})
-    r.sadd("clients:all",januszid,mariolaid)
-    dygotid = "item:b"+get_next_book_id()
-    politykaid = "item:n"+get_next_newspaper_id()
-    neverlieid = "item:b"+get_next_book_id()
-    r.hset(dygotid, mapping={"title": "Dygot", "type": "ksiazka", "author": "Jakub Malecki", "year": 2015, "status": "dost"})
-    r.hset(neverlieid, mapping={"title": "Never Lie", "type": "ksiazka", "author": "Freida McFadden", "year": 2022, "status": "dost"})
-    r.hset(politykaid, mapping={"title": "Polityka", "type": "gazeta", "author": "Wielu", "year": 2026, "status": "dost"})
-    r.sadd("items:all",dygotid,politykaid,neverlieid)
-    r.sadd("items:available",dygotid,politykaid,neverlieid)
-    r.sadd("items:type:books",dygotid,neverlieid)
-    r.sadd("items:type:newspapers",politykaid)
+
 
 def get_next_book_id():
     r.set("bid",1,nx=True)
@@ -51,7 +36,7 @@ def get_next_newspaper_id():
 def get_next_client_id():
     r.set("cid",1,nx=True)
     cid = int(r.get("cid"))
-    r.set("nid",cid+1)
+    r.set("cid",cid+1)
     return str(cid)
 
 def add_item():
@@ -68,7 +53,7 @@ def add_item():
         r.sadd("items:type:newspapers",item_id)
     if istatus.startswith("d"):
         r.sadd("items:available",item_id)
-    r.hset(item_id, mapping={"title": ititle, "type": itype, "author": iauthor, "year": iyear, "status": istatus})
+    r.hset(item_id, mapping={"title": ititle, "type": itype, "author": iauthor, "year": iyear, "status": istatus,"borrowed_by": ""})
     r.sadd("items:all",item_id) 
     log(f"add-item;{item_id}")
 
@@ -78,7 +63,7 @@ def add_client():
     cemail = input("Email:")
     cnumber = get_next_client_id()
     client_id = "client:c" + cnumber
-    r.hset(client_id, mapping={"first": cfirst, "last": clast, "email": cemail, "blocked":0})
+    r.hset(client_id, mapping={"first": cfirst, "last": clast, "email": cemail, "banned":0})
     r.sadd("clients:all",client_id)
     log(f"add-client;{client_id}")
 
@@ -92,6 +77,9 @@ def get_members(items):
         print(f"{k}:{v}")
 
 def borrow_item(client,item):
+    if r.hget(client,"banned")=="1":
+        print(f"{client} IS banned")
+        return
     if r.sismember("items:available",item)==0:
         print(f"{item} wypozyczony/nie istnieje")
         return
@@ -103,28 +91,47 @@ def borrow_item(client,item):
         print("Limit wypozyczen zostal osiagniety!")
         return
     
-    r.hset(item,mapping={"status":"wyp"})
-    r.sadd("client:"+client+":items",item)
+    r.hset(item,mapping={"status":"wyp","borrowed_by": client})
+    r.sadd(client+":items",item)
+
 
     r.smove("items:available","items:borrowed",item)
-    log(f"borrow-item;{client};{item}")
+    log(f"borrow-item;{client};{r.hgetall(item)}")
 
 def return_item(client,item):
     if r.sismember("items:borrowed",item)==0:
         print(f"{item} nie jest wypozyczona!")
         return
-    if r.sismember("client:"+client+":items",item)==0:
+    if r.sismember(client+":items",item)==0:
         print(f"{client} nie wypozyczyl {item}")
         return
     
-    r.hset(item,mapping={"status":"dost"})
-    r.srem("client:"+client+":items",item)
+    
+    r.hset(item,mapping={"status":"dost","borrowed_by": ""})
+    r.srem(client+":items",item)
     
     r.smove("items:borrowed","items:available",item)
-    log(f"return-item;{client};{item}")
+    log(f"return-item;{client};{r.hgetall(item)}")
 
 def log(data):
     r.rpush("log:today",data)
+
+def test():
+    januszid = "client:c"+get_next_client_id()
+    mariolaid = "client:c"+get_next_client_id()
+    r.hset(januszid, mapping={"first": "Janusz", "last": "Kowalski", "email": "j.kowalski@gmail.com", "banned":0})
+    r.hset(mariolaid, mapping={"first": "Mariola", "last": "Nowak", "email": "m.nowak@gmail.com", "banned":0})
+    r.sadd("clients:all",januszid,mariolaid)
+    dygotid = "item:b"+get_next_book_id()
+    politykaid = "item:n"+get_next_newspaper_id()
+    neverlieid = "item:b"+get_next_book_id()
+    r.hset(dygotid, mapping={"title": "Dygot", "type": "ksiazka", "author": "Jakub Malecki", "year": 2015, "status": "dost","borrowed_by": ""})
+    r.hset(neverlieid, mapping={"title": "Never Lie", "type": "ksiazka", "author": "Freida McFadden", "year": 2022, "status": "dost","borrowed_by": ""})
+    r.hset(politykaid, mapping={"title": "Polityka", "type": "gazeta", "author": "Wielu", "year": 2026.1, "status": "dost","borrowed_by": ""})
+    r.sadd("items:all",dygotid,politykaid,neverlieid)
+    r.sadd("items:available",dygotid,politykaid,neverlieid)
+    r.sadd("items:type:books",dygotid,neverlieid)
+    r.sadd("items:type:newspapers",politykaid)
 
 # test()
 while True:
@@ -171,6 +178,47 @@ while True:
                 print("<<<get-client client_id>>>")
                 continue
             print(r.hgetall(x[1]))
+        case "get-client-items":
+            if len(x) < 2:
+                print("<<<get-client-items client_id>>>")
+                continue
+            get_members(r.smembers(x[1]+":items"))
+        case "borrowed-by":
+            if len(x) < 2:
+                print("<<<borrowed-by item_id>>>")
+                continue
+            print(r.hget(x[1],"borrowed_by"))
+        case "ban-client":
+            if len(x) < 2:
+                print("<<<ban-client client:id>>>")
+                continue
+            r.hset(x[1],mapping={"banned":1})
+        case "unban-client":
+            if len(x) < 2:
+                print("<<<unban-client client:id>>>")
+                continue
+            r.hset(x[1],mapping={"banned":0})
+        case "get-banned":
+            if len(x) < 2:
+                print("<<<get-banned item_id>>>")
+                continue
+            print("YES") if r.hget(x[1],"banned") == "1" else print("NO")
+        case "set-damaged":
+            if len(x) < 2:
+                print("<<<set-damaged item_id>>>")
+                continue
+            if r.hget(x[1],"status") == "wyp":
+                print(f"{x[1]} is not available to set-damaged")
+                continue
+            r.hset(x[1],mapping={"status":"uszk"})
+        case "set-restored":
+                if len(x) < 2:
+                    print("<<<set-restored item_id>>>")
+                    continue
+                if r.hget(x[1],"status") == "wyp":
+                    print(f"{x[1]} is not available to set-restored")
+                    continue
+                r.hset(x[1],mapping={"status":"dost"})
         case "borrow-item":
             if len(x) < 3:
                 print("<<<borrow-item client_id item_id>>>")
@@ -197,5 +245,7 @@ while True:
             r.flushdb()
         case "test":
             test()       
+        case "help":
+            print("Commands:\nset-limit limit\nget-limit\nadd-item\nget-items")
         case _:
-            pass
+            print("Wrong command: help")

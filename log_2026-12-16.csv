@@ -1,0 +1,6 @@
+set-limit;5
+borrow-item;client:c1;{'title': 'Dygot', 'type': 'ksiazka', 'author': 'Jakub Malecki', 'year': '2015', 'status': 'wyp'}
+return-item;client:c1;{'title': 'Dygot', 'type': 'ksiazka', 'author': 'Jakub Malecki', 'year': '2015', 'status': 'dost'}
+borrow-item;client:c1;{'title': 'Dygot', 'type': 'ksiazka', 'author': 'Jakub Malecki', 'year': '2015', 'status': 'wyp', 'borrowed_by': 'client:c1'}
+set-limit;1
+return-item;client:c1;{'title': 'Dygot', 'type': 'ksiazka', 'author': 'Jakub Malecki', 'year': '2015', 'status': 'dost', 'borrowed_by': ''}

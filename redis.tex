@@ -52,9 +52,22 @@ log:today & lista wykonanych operacji danego dnia\\
 \centering
 \begin{tabular}{|c|c|}
 \hline
+Hashe & Parametry & Uwagi\\
+\hline
+client:id & first:str,last:str,email:str,banned:$0$/$1$ & \\
+\hline
+item:id & title:str,type:\{book,newspaper\},author:str,year:int,status:dost/wyp/uszk,borrowed-by:str & dla gazet: $i$-te wydanie w $j$-tym roku: $j.i$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|}
+\hline
 Przypadek użycia & Opis \\
 \hline
-set-limit & ustawienie limitu wypożyczeń \\
+set-limit limit & ustawienie limitu wypożyczeń \\
 \hline
 get-limit & zwrócenie limitu wypożyczeń \\
 \hline
@@ -72,7 +85,7 @@ get-books & wylistowanie wszystkich książek \\
 \hline
 get-newspapers & wylistowanie wszystkich gazet \\
 \hline
-remove-item & usunięcie pozycji z katalogu \\
+remove-item item-id & usunięcie pozycji z katalogu \\
 \hline
 add-client & dodanie klienta \\
 \hline
@@ -80,9 +93,23 @@ get-clients & wylistowanie wszystkich klientów \\
 \hline 
 get-client & informacje o danym kliencie \\
 \hline
-borrow-item & wypożyczenie danej pozycji \\
+get-client-items client-id & pozycje wypożyczone przez client-id \\
 \hline
-return-item & zwrot danej pozycji \\ 
+borrowed-by item-id & id osoby, która wypożyczyła item-id \\
+\hline
+ban-client client-id & zablokowanie klienta \\
+\hline
+unban-client client-id & odblokowanie klienta \\
+\hline
+get-banned client-id & sprawdzenie statusu klienta \\
+\hline
+set-damaged item-id & zmiana statusu pozycji na uszkodzony \\
+\hline
+set-restored item-id & zmiana statusu pozycji na dostępny po naprawie \\
+\hline
+borrow-item client-id item-id& wypożyczenie danej pozycji \\
+\hline
+return-item client-id item-id& zwrot danej pozycji \\ 
 \hline
 save-day & zapisuje listę operacji do pliku csv \\
 \hline
